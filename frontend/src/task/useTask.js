@@ -1,34 +1,8 @@
 import { useEffect, useCallback } from "react";
-const CACHE_KEY = "home_cache";
-const CACHE_TTL = 1000 * 60 * 10;
+import { lerCache, salvarCache } frkm "./cache.js";
 
-export function lerCache() {
-    try {
-        const raw = localStorage.getItem(CACHE_KEY);
-        if (!raw) return null;
-
-        const cache = JSON.parse(raw);
-        if (Date.now() - cache.timestamp > CACHE_TTL) {
-            localStorage.removeItem(CACHE_KEY);
-            return null;
-        }
-        return cache;
-    } catch {
-        return null;
-    }
-}
-
-export function salvarCache(data) {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({
-        ...data,
-        timestamp: Date.now()
-    }));
-}
-
-// ==========================================
-// CARREGA DADOS - Ativas primeiro, depois expiradas
-// ==========================================
-const getActivy = useCallback(async (force = false) => {
+export async function GetActivy({sessionId}){
+    const getActivy = useCallback(async (force = false) => {
     try {
         setCarregando(true);
 
@@ -59,8 +33,8 @@ const getActivy = useCallback(async (force = false) => {
         const tarefasResp = await api.get(`/tarefas/${sessionId}`);
         const totalAtiva = tarefasResp.data.tarefas?.length || 0;
 
-        setAluno(isOnline.data.aluno);
-        localStorage.setItem("username", isOnline.data.aluno.nome);
+        const aluno = isOnline.data.aluno;
+        localStorage.setItem("username", aluno.name);
         setTasksActive(totalAtiva);
         setTasks(totalAtiva); // Mostra ativas imediatamente
 
@@ -96,8 +70,7 @@ const getActivy = useCallback(async (force = false) => {
         }
 
     } catch (error) {
-        console.error(error.message);
-    } finally {
-        setCarregando(false);
+        console.error(error.message) && alert(error.message);
     }
 }, [sessionId]);
+}
