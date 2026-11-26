@@ -1,24 +1,19 @@
 import { useEffect, useCallback } from "react";
-import { lerCache, salvarCache } frkm "./cache.js";
+import { lerCache, salvarCache } from "./cache.js";
+import api from "../axios.js";
 
-export async function GetActivy({sessionId}){
-    const getActivy = useCallback(async (force = false) => {
+
+export function UseActivy() {
+    const cache = lerCache();
+    if (cache && cache.complete) {
+        console.log("💾 Home — cache local");
+        return cache;
+    }
+}
+
+export async function GetActivy({ sessionId }) {
+    console.log("cheguei")
     try {
-        setCarregando(true);
-
-        if (!force) {
-            const cache = lerCache();
-            if (cache && cache.complete) {
-                console.log("💾 Home — cache local");
-                setAluno(cache.aluno);
-                setTasks(cache.tasks);
-                setTasksActive(cache.tasksActive);
-                setTasksExpired(cache.tasksExpired);
-                setCarregando(false);
-                return;
-            }
-        }
-
         console.log("🌐 Home — backend");
 
         const isOnline = await api.get(`/sessao/${sessionId}`);
@@ -26,7 +21,7 @@ export async function GetActivy({sessionId}){
             alert("Sessão expirada, faça login de novo");
             localStorage.removeItem(CACHE_KEY);
             localStorage.removeItem("session");
-            return navigate("/");
+            return "Faça login novamente!";
         }
 
         // 1. Carrega tarefas ATIVAS primeiro (mais importantes)
@@ -35,8 +30,6 @@ export async function GetActivy({sessionId}){
 
         const aluno = isOnline.data.aluno;
         localStorage.setItem("username", aluno.name);
-        setTasksActive(totalAtiva);
-        setTasks(totalAtiva); // Mostra ativas imediatamente
 
         // Salva cache parcial com ativas
         salvarCache({
@@ -47,14 +40,12 @@ export async function GetActivy({sessionId}){
             complete: false
         });
 
+
         // 2. Carrega tarefas EXPIRADAS em background
         try {
             const tarefasExpired = await api.get(`/tarefasExpiradas/${sessionId}`);
             const totalExpirada = tarefasExpired.data.tarefas?.length || 0;
             const total = totalAtiva + totalExpirada;
-
-            setTasksExpired(totalExpirada);
-            setTasks(total);
 
             // Atualiza cache com total completo
             salvarCache({
@@ -69,8 +60,8 @@ export async function GetActivy({sessionId}){
             // Não falha a página se expiradas falhar
         }
 
+        return "Sucess";
     } catch (error) {
         console.error(error.message) && alert(error.message);
     }
-}, [sessionId]);
 }
