@@ -3,7 +3,7 @@ import "../../../scss/global.scss";
 import { useState, useEffect, useCallback } from "react";
 import api from "../../axios";
 
-export default function Captcha({ task, onClose, sessionId }) {
+export default function Captcha({ task, onClose, onSucesso, sessionId }) {
     const [captchaT, setCaptchaT] = useState("");
     const [image, setImage] = useState("");
     const [carregando, setCarregando] = useState(true);
@@ -79,6 +79,11 @@ export default function Captcha({ task, onClose, sessionId }) {
 
             setResultados(responseGemini.data.preenchimento || responseGemini.data.navegadorPreencheu || []);
             setSucesso(true);
+
+            // Notifica o pai que a tarefa foi concluída com sucesso
+            if (onSucesso && task?.id) {
+                onSucesso(task.id);
+            }
 
             setTimeout(() => {
                 onClose();

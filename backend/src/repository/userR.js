@@ -8,10 +8,12 @@ export async function SaveToken(user) {
     }
 
     const newToken = criptografar(user.token);
+    const convertName = user.name.replace(/ /g, '-' );
+
     const { data, error } = await ConnectSupabaseDB
       .from("user_info")
       .upsert({
-        name_user: user.name,
+        name_user: convertName,
         token_user: newToken
       }, { onConflict: "name_user" })
       .select();
@@ -34,24 +36,21 @@ export async function LoadToken(username) {
     if (!username) {
       return { sucesso: false, erro: "Username é obrigatório", token: null };
     }
+    const convertName = username.replace(/ /g, '-' );
 
     const { data, error } = await ConnectSupabaseDB
       .from("user_info")
       .select("token_user")
-      .eq("name_user", username)
+      .eq("name_user", convertName)
       .single();
 
     if (error) {
-      if (error.code === "PGRST116") {
-        // Nenhuma linha encontrada
-        return { sucesso: true, token: null, temToken: false };
-      }
       console.error("Erro ao carregar token:", error);
       return { sucesso: false, erro: error.message, token: null };
     }
 
     let token = null;
-    if (data?.token_user) {
+    if (data.token_user) {
       try {
         token = descriptografar(data.token_user);
       } catch (e) {
@@ -61,7 +60,7 @@ export async function LoadToken(username) {
     }
 
     console.log("Token carregado:", token ? "sim" : "não");
-    return { sucesso: true, token, temToken: !!token };
+    return { sucesso: true, token };
   } catch (error) {
     console.error("Exceção ao carregar token:", error);
     return { sucesso: false, erro: error.message, token: null };

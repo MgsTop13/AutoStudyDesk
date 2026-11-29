@@ -125,6 +125,7 @@ endpoint.post("/tarefas/EnviarAtividade/Gemini", async (req, res) => {
     const temRespostaSalva = ExistAnswer.sucesso && ExistAnswer.data && ExistAnswer.data.length > 0;
 
     if (!temRespostaSalva) {
+      console.log(token);
       const ai = new GoogleGenAI({ apiKey: token });
 
       const interaction = await ai.interactions.create({

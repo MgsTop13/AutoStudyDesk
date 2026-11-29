@@ -1,78 +1,86 @@
 import { useNavigate, Link } from "react-router";
 import { useEffect, useState, useCallback } from "react";
-import api from "../../axios";
+
 import HeaderP from "../../components/header/header.jsx";
 import Settings from "../../components/Settings/settings.jsx";
+
 import "../../../scss/global.scss"
 import "./home.scss";
+
 import { GetActivy, UseActivy } from "../../task/useTask.js";
+import { lerAluno, lerCacheTarefas, limparCacheTarefas, limparAluno } from "../../task/cache.js";
+import api from "../../axios";
 
 export default function Home() {
     const [aluno, setAluno] = useState(null);
-    const [tasks, setTasks] = useState(0);
     const [tasksActive, setTasksActive] = useState(0);
     const [tasksExpired, setTasksExpired] = useState(0);
+
     const [carregando, setCarregando] = useState(true);
     const [configAberto, setConfigAberto] = useState(false);
+    
+    const [atualizar, setAtualizar] = useState(false);
+
     const sessionId = localStorage.getItem("session");
     const navigate = useNavigate();
 
-    async function GetTask() {
-        const dados = await GetActivy({ sessionId });
-        console.log(dados);
-    }
 
-    function LoadTask() {
-        try {
-            const dados = UseActivy();
-            setTasks(dados.tasks);
-            setTasksActive(dados.tasksActive);
-            setTasksExpired(dados.tasksExpired);
-            setAluno(dados.aluno);
+    useEffect(() => {
+        async function carregarDados() {
+            // 1. Tenta cache local primeiro
+            const alunoCache = lerAluno();
+            const cacheTarefas = lerCacheTarefas(sessionId);
 
-        } catch (error) {
-            console.error(error)
-        } finally{
+            if (alunoCache && cacheTarefas || atualizar) {
+                console.log("💾 Home — cache local completo");
+                console.log(cacheTarefas.tasks)
+                setAluno(alunoCache);
+                setTasksActive(cacheTarefas.tasks.tasksActive || 0);
+                setTasksExpired(cacheTarefas.tasks.tasksExpired || 0);
+                setCarregando(false);
+                setAtualizar(false);
+                return;
+            }
+
+            // 2. Se não tem cache, busca do backend
+            console.log("🌐 Home — backend");
+            setCarregando(true);
+
+            try {
+                const dados = await GetActivy({ sessionId });
+                if (dados) {
+                    setAluno(dados.aluno);
+                    setTasksActive(dados.tasksActive || 0);
+                    setTasksExpired(dados.tasksExpired || 0);
+                }
+            } catch (error) {
+                console.error("Erro ao carregar home:", error);
+            } finally {
+                setCarregando(false);
+                setAtualizar(false);
+            }
+        }
+
+        if (sessionId) {
+            carregarDados();
+        } else {
             setCarregando(false);
         }
-    }
-
-    LoadTask();
-
-    /*
-
-{
-    "aluno": {
-        "codigoUsuario": 291468466,
-        "ra": "1116756298SP",
-        "login": "00001116756298SP",
-        "nome": "MARCOS GOMES DOS SANTOS",
-        "nick": "marcosgomes116756298",
-        "emailGoogle": "00001116756298SP@al.educacao.sp.gov.br",
-        "emailMS": "00001116756298SP@aluno.educacao.sp.gov.br",
-        "perfil": "Aluno",
-        "comportamento": "Aluno"
-    },
-    "tasks": 16,
-    "tasksActive": 3,
-    "tasksExpired": 13,
-    "complete": true,
-    "timestamp": 1795665441433
-}
-
-    */
-
-
-
-
-
+    }, [sessionId, atualizar]);
 
     // ==========================================
     // LOGOUT
     // ==========================================
     async function logout() {
-        localStorage.removeItem(CACHE_KEY);
         localStorage.removeItem("session");
+        localStorage.removeItem("token");
+        localStorage.removeItem("username");
+
+        // Limpa caches
+        if (sessionId) {
+            limparCacheTarefas(sessionId);
+            limparAluno();
+        }
 
         try {
             const logoutAccount = await api.post("/logout", { sessionId });
@@ -82,13 +90,10 @@ export default function Home() {
             }
         } catch (error) {
             console.error(error);
+            navigate("/"); // Mesmo se der erro, vai pro login
         }
     }
 
-    /*useEffect(() => {
-        getActivy();
-    }, [getActivy]);
-    */
     // ==========================================
     // RENDER
     // ==========================================
@@ -103,14 +108,15 @@ export default function Home() {
     return (
         <main className="main-home">
             <HeaderP onSettingsClick={() => setConfigAberto(true)} />
-
-            <h1>Olá, {aluno.nome?.split(" ")[0] || "aluno"}!</h1>
+            <h1>Olá, {aluno?.nome?.split(" ")[0] || "aluno"}!</h1>
 
             <div className="all">
+                <button className="btn-logout" onClick={() => setAtualizar(true)}>Atualizar</button>
+
                 <div className="info">
                     <Link to="/Tasks" className="link">
-                        <h3 onClick={() => getActivy(true)}>
-                            📚 Tarefas: {tasks} ({tasksActive} ativas, {tasksExpired} expiradas)
+                        <h3>
+                            📚 Tarefas: {tasksActive + tasksExpired} ({tasksActive} ativas, {tasksExpired} expiradas)
                         </h3>
                     </Link>
                     <Link to="/Home" className="link">

@@ -1,67 +1,72 @@
 import { useEffect, useCallback } from "react";
-import { lerCache, salvarCache } from "./cache.js";
+import { lerCacheTarefas, salvarCacheTarefas, lerAluno, salvarAluno, limparCacheTarefas, limparAluno } from "./cache.js";
 import api from "../axios.js";
 
 
-export function UseActivy() {
-    const cache = lerCache();
-    if (cache && cache.complete) {
+export function UseActivy({ sessionId }) {
+    const cache = lerCacheTarefas(sessionId);
+    const aluno = lerAluno();
+    if (cache && aluno) {
         console.log("💾 Home — cache local");
-        return cache;
+        return { aluno, ...cache };
     }
+    return null;
 }
 
 export async function GetActivy({ sessionId }) {
-    console.log("cheguei")
+    const existCache = lerCacheTarefas(sessionId);
+    const alunoCache = lerAluno();
+    if (existCache && alunoCache) {
+        return { aluno: alunoCache, ...existCache };
+    }
+
     try {
         console.log("🌐 Home — backend");
 
         const isOnline = await api.get(`/sessao/${sessionId}`);
         if (isOnline.data.ativa === false) {
             alert("Sessão expirada, faça login de novo");
-            localStorage.removeItem(CACHE_KEY);
             localStorage.removeItem("session");
-            return "Faça login novamente!";
+            limparCacheTarefas(sessionId);
+            limparAluno();
+            return null;
         }
-
-        // 1. Carrega tarefas ATIVAS primeiro (mais importantes)
-        const tarefasResp = await api.get(`/tarefas/${sessionId}`);
-        const totalAtiva = tarefasResp.data.tarefas?.length || 0;
 
         const aluno = isOnline.data.aluno;
-        localStorage.setItem("username", aluno.name);
+        salvarAluno(aluno);
+        localStorage.setItem("username", aluno.nome);
 
-        // Salva cache parcial com ativas
-        salvarCache({
-            aluno: isOnline.data.aluno,
-            tasks: totalAtiva,
-            tasksActive: totalAtiva,
-            tasksExpired: 0,
-            complete: false
-        });
+        // 1. Carrega tarefas ATIVAS
+        const tarefasResp = await api.get(`/tarefas/${sessionId}`);
+        const tasksAtivas = (tarefasResp.data.tarefas || []).map(t => ({ ...t, task_expired: false }));
 
-
-        // 2. Carrega tarefas EXPIRADAS em background
+        // 2. Carrega tarefas EXPIRADAS
+        let tasksExpiradas = [];
         try {
             const tarefasExpired = await api.get(`/tarefasExpiradas/${sessionId}`);
-            const totalExpirada = tarefasExpired.data.tarefas?.length || 0;
-            const total = totalAtiva + totalExpirada;
-
-            // Atualiza cache com total completo
-            salvarCache({
-                aluno: isOnline.data.aluno,
-                tasks: total,
-                tasksActive: totalAtiva,
-                tasksExpired: totalExpirada,
-                complete: true
-            });
+            tasksExpiradas = (tarefasExpired.data.tarefas || []).map(t => ({ ...t, task_expired: true }));
         } catch (error) {
             console.warn("Erro ao carregar tarefas expiradas:", error.message);
-            // Não falha a página se expiradas falhar
         }
 
-        return "Sucess";
+        // 3. Junta tudo e salva cache COMPLETO de uma vez
+        const todasTasks = [...tasksAtivas, ...tasksExpiradas];
+        salvarCacheTarefas(sessionId, {
+            tasks: todasTasks,
+            tasksActive: tasksAtivas.length,
+            tasksExpired: tasksExpiradas.length,
+            complete: true
+        });
+
+        return {
+            aluno,
+            tasks: todasTasks,
+            tasksActive: tasksAtivas.length,
+            tasksExpired: tasksExpiradas.length
+        };
     } catch (error) {
-        console.error(error.message) && alert(error.message);
+        console.error(error.message);
+        alert(error.message);
+        return null;
     }
 }

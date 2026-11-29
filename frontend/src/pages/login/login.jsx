@@ -12,8 +12,9 @@ export default function Login() {
     const [showPassword, setShowPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
-
+    
     async function EnviarDados() {
+        localStorage.clear();
         if(!ra || !di || !pass){
             alert("Por favor, insira todos os campos CORRETAMENTE!")
             return;

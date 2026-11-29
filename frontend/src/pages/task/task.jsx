@@ -3,8 +3,9 @@ import HeaderP from "../../components/header/header.jsx";
 import { useEffect, useState, useCallback, useRef } from "react";
 import "../../../scss/global.scss";
 import "./task.scss";
-import api from "../../axios";
 import Captcha from "../../components/captcha/captcha";
+import { GetActivy } from "../../task/useTask.js";
+import { lerCacheTarefas, removerTarefaDoCache } from "../../task/cache.js";
 
 export default function Tasks() {
     const [tasks, setTasks] = useState([]);
@@ -16,39 +17,9 @@ export default function Tasks() {
 
     // Ref para evitar recarregar quando o modal abre/fecha
     const isModalOpenRef = useRef(false);
-    const cacheLoadedRef = useRef(false);
 
     // ==========================================
-    // CACHE LOCAL (Tasks)
-    // ==========================================
-    const CACHE_KEY = `tasks_${sessionId}`;
-    const CACHE_TTL = 1000 * 60 * 3; // 3 minutos
-
-    function lerCache() {
-        try {
-            const raw = localStorage.getItem(CACHE_KEY);
-            if (!raw) return null;
-
-            const cache = JSON.parse(raw);
-            if (Date.now() - cache.timestamp > CACHE_TTL) {
-                localStorage.removeItem(CACHE_KEY);
-                return null;
-            }
-            return cache;
-        } catch {
-            return null;
-        }
-    }
-
-    function salvarCache(data) {
-        localStorage.setItem(CACHE_KEY, JSON.stringify({
-            data,
-            timestamp: Date.now()
-        }));
-    }
-
-    // ==========================================
-    // CARREGA TAREFAS
+    // CARREGA TAREFAS (usa GetActivy centralizado)
     // ==========================================
     const loadTask = useCallback(async (force = false) => {
         // Não recarrega se o modal está aberto (evita piscar/recarregar ao abrir/fechar atividade)
@@ -60,33 +31,27 @@ export default function Tasks() {
         try {
             setCarregando(true);
 
-            // 1. Tenta cache local
+            // 1. Tenta cache local primeiro (síncrono, instantâneo)
             if (!force) {
-                const cache = lerCache();
-                if (cache && cache.complete) {
-                    console.log("💾 Tasks — cache local");
-                    setTasks(cache.data);
-                    cacheLoadedRef.current = true;
+                const cache = lerCacheTarefas(sessionId);
+                if (cache && cache.tasks) {
+                    console.log("💾 Tasks — cache local", cache.complete ? "(completo)" : "(parcial)");
+                    setTasks(cache.tasks.tasks);
                     setCarregando(false);
                     return;
                 }
             }
 
-            // 2. Busca do backend
-            console.log("🌐 Tasks — backend");
-            const url = force
-                ? `/tarefas/${sessionId}?force=true`
-                : `/tarefas/${sessionId}`;
+            // 2. Busca do backend via GetActivy centralizado (já faz API + marca task_expired + salva cache)
+            console.log("🌐 Tasks — backend via GetActivy");
+            const dados = await GetActivy({ sessionId });
 
-            const response = await api.get(url);
-            setTasks(response.data.tarefas);
-
-            // 3. Salva no cache
-            salvarCache(response.data.tarefas);
-            cacheLoadedRef.current = true;
+            if (dados && dados.tasks) {
+                setTasks(dados.tasks);
+            }
 
         } catch (error) {
-            console.error(error);
+            console.error("Erro ao carregar tasks:", error);
         } finally {
             setCarregando(false);
         }
@@ -97,7 +62,20 @@ export default function Tasks() {
     }, [loadTask]);
 
     // ==========================================
-    // FILTRO (1 vez só)
+    // HANDLER: Tarefa concluída (remove do estado E do cache)
+    // ==========================================
+    const handleTaskConcluida = useCallback((taskId) => {
+        console.log("✅ Tarefa concluída, removendo:", taskId);
+
+        // Remove do estado React
+        setTasks(prev => prev.filter(task => task.id !== taskId));
+
+        // Remove do cache unificado
+        removerTarefaDoCache(sessionId, taskId);
+    }, [sessionId]);
+
+    // ==========================================
+    // FILTRO
     // ==========================================
     const tasksFiltradas = tasks.filter(t =>
         filtro === "Expiradas"
@@ -159,6 +137,7 @@ export default function Tasks() {
                         task={selectedTask}
                         sessionId={sessionId}
                         onClose={closeModal}
+                        onSucesso={handleTaskConcluida}
                     />
                 )}
             </div>
