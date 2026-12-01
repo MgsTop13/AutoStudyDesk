@@ -105,10 +105,6 @@ endpoint.post("/tarefas/captcha", async (req, res) => {
   }
 });
 
-// ==========================================
-// POST /tarefas/captcha-ia-preencher
-// Faz TUDO: valida captcha + chama IA + preenche
-// ==========================================
 endpoint.post("/tarefas/EnviarAtividade/Gemini", async (req, res) => {
   try {
     const { sessionId, resposta, token } = req.body;
@@ -122,10 +118,9 @@ endpoint.post("/tarefas/EnviarAtividade/Gemini", async (req, res) => {
     });
 
     // Verifica se encontrou resposta no banco (novo formato retorna { sucesso: true, data: [...] })
-    const temRespostaSalva = ExistAnswer.sucesso && ExistAnswer.data && ExistAnswer.data.length > 0;
+    const temRespostaSalva = ExistAnswer.sucesso && ExistAnswer.data;
 
     if (!temRespostaSalva) {
-      console.log(token);
       const ai = new GoogleGenAI({ apiKey: token });
 
       const interaction = await ai.interactions.create({

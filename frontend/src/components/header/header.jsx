@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router";
 export default function HeaderP({ onSettingsClick }) {
     const atualPage = useLocation();
     const isHome = atualPage.pathname === "/Home";
-    console.log(isHome)
+
     return (
         <header>
             {isHome && onSettingsClick && (
@@ -27,7 +27,7 @@ export default function HeaderP({ onSettingsClick }) {
             )}
 
             {!isHome && (
-                <Link to="/Home" className="link">← Voltar</Link>
+                <Link to="/Home" className="link">Voltar</Link>
             )}
         </header>
     );

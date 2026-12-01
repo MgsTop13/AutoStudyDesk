@@ -1,9 +1,12 @@
+Tem que fazer:
+    - Implementar Khan + Apostilas (ja tem api pronta).
+    - API de Boletim.
+    - Icones.
+    - Função automatica que deleta navegador apos usuario sair/inativo.
+    - SCSS do filtro na pagina de Tasks versão mobile.
+    - SCSS do botao de Logout na home (deixar no header ou melhor visibilidade).    
 
-FrontEnd:
-    FIX:
-    -Toda vez que entra e sai da pagina de atividade, ele devera consultar os cookies e não verificar a API, caso a atividade ja foi feita, devera ser removida do cookie.
-
-    -Quando o usuario esta entrando e saindo da tela de atividades, deveria carregar os cookies, so 
-    que o frontend esta puxando a api e salvado os dados novos com os antigos.
-
-    -Melhorar a logica de cookies.
+Concluido:
+    - SCSS do modal de captcha (Usuario pode ter dificuldades).
+    - SCSS do botão de atualizar na page home.
+    - SCSS do botão de Fechar no modal de configurações.

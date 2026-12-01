@@ -10,8 +10,6 @@
     background-color: $bg;
     color: $text1;
 
-
-
     .filtro {
         display: flex;
         align-items: center;
@@ -129,8 +127,9 @@
     }
 
     @media (max-width: 768px) {
-
-
+        .filtro{
+            gap: 5%;
+        }
         .all {
             grid-template-columns: 1fr;
         }

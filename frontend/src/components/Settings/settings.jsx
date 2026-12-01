@@ -1,6 +1,11 @@
 import "./settings.scss";
 import { useState, useEffect } from "react";
 import api from "../../axios";
+import { lerAluno, limparAluno } from "../../task/cache.js";
+
+const username = localStorage.getItem("username");
+const CACHE_KEY = "home_cache";
+const tokenLocal = localStorage.getItem("token");
 
 export default function Settings({ onClose }) {
     const [token, setToken] = useState("");
@@ -11,8 +16,6 @@ export default function Settings({ onClose }) {
     const [testando, setTestando] = useState(false);
     const [mensagem, setMensagem] = useState({ tipo: "", texto: "" });
 
-    const username = localStorage.getItem("username");
-    const CACHE_KEY = "home_cache";
 
     useEffect(() => {
         async function carregar() {
@@ -20,21 +23,26 @@ export default function Settings({ onClose }) {
                 setCarregando(true);
 
                 // 1. Pega dados do aluno do cache local
-                const cacheRaw = localStorage.getItem(CACHE_KEY);
-                if (cacheRaw) {
-                    const cache = JSON.parse(cacheRaw);
-                    setAluno(cache.aluno);
-                }
+               const alunoCache = lerAluno();
+                setAluno(alunoCache)
+
+                if(tokenLocal){
+                    setToken(tokenLocal);
+                    setTemToken(true);
+                    return;
+                };
 
                 // 2. Verifica se já tem token salvo
                 if (username) {
                     const resp = await api.get(`/LoadText/${username}`);
+
                     console.log("LoadText response:", resp.data);
+
                     setTemToken(resp.data.temToken);
-                    if (resp.data.token) {
-                        setToken(resp.data.token);
-                        localStorage.setItem("token", resp.data.token);
-                    }
+                    setToken(resp.data.token);
+
+                    localStorage.setItem("token", resp.data.token);
+                    
                 }
 
             } catch (error) {
@@ -144,6 +152,9 @@ export default function Settings({ onClose }) {
                             >
                                 {salvando ? "Salvando..." : "Salvar"}
                             </button>
+                <button className="btn-fechar" onClick={onClose}>
+                    Fechar
+                </button>
                         </div>
                     </div>
 
@@ -154,9 +165,6 @@ export default function Settings({ onClose }) {
                     )}
                 </div>
 
-                <button className="btn-fechar" onClick={onClose}>
-                    Fechar
-                </button>
 
             </div>
         </div>

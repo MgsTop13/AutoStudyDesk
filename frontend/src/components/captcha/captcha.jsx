@@ -111,7 +111,6 @@ export default function Captcha({ task, onClose, onSucesso, sessionId }) {
                 {!carregando && image && !sucesso && (
                     <>
                         <img src={image} alt="captcha" />
-                        <h3>Por favor, resolva o captcha</h3>
                         <div className="captcha-input-wrapper">
                             <input
                                 type="text"
@@ -129,7 +128,8 @@ export default function Captcha({ task, onClose, onSucesso, sessionId }) {
                                 {recarregandoCaptcha ? "⏳" : "🔄"}
                             </button>
                         </div>
-                        <button onClick={enviarCaptcha} disabled={recarregandoCaptcha}>
+                        
+                        <button className="btn-submit" onClick={enviarCaptcha} disabled={recarregandoCaptcha}>
                             Enviar
                         </button>
                     </>

@@ -32,8 +32,7 @@ export default function Home() {
             const cacheTarefas = lerCacheTarefas(sessionId);
 
             if (alunoCache && cacheTarefas || atualizar) {
-                console.log("💾 Home — cache local completo");
-                console.log(cacheTarefas.tasks)
+                console.log("Usando cache");
                 setAluno(alunoCache);
                 setTasksActive(cacheTarefas.tasks.tasksActive || 0);
                 setTasksExpired(cacheTarefas.tasks.tasksExpired || 0);
@@ -43,7 +42,7 @@ export default function Home() {
             }
 
             // 2. Se não tem cache, busca do backend
-            console.log("🌐 Home — backend");
+            console.log("Buscando...");
             setCarregando(true);
 
             try {
@@ -108,10 +107,13 @@ export default function Home() {
     return (
         <main className="main-home">
             <HeaderP onSettingsClick={() => setConfigAberto(true)} />
-            <h1>Olá, {aluno?.nome?.split(" ")[0] || "aluno"}!</h1>
+            <section className="basic-data">
 
+            <h1>Olá, {aluno.nome.split(" ")[0]  || "Aluno"} {aluno.nome.split(" ")[1] || " "}!</h1>
+
+            <button className="btn-update" onClick={() => setAtualizar(true)}>Atualizar</button>
+            </section>
             <div className="all">
-                <button className="btn-logout" onClick={() => setAtualizar(true)}>Atualizar</button>
 
                 <div className="info">
                     <Link to="/Tasks" className="link">
