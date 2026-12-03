@@ -1,5 +1,8 @@
 import "./header.scss";
 import { Link, useLocation } from "react-router";
+import SettingsIcon from "../../assets/imgs/settings.svg"
+
+
 
 export default function HeaderP({ onSettingsClick }) {
     const atualPage = useLocation();
@@ -14,7 +17,7 @@ export default function HeaderP({ onSettingsClick }) {
                     aria-label="Configurações"
                 >
                     <img
-                        src="/icons/settings.png"
+                        src={SettingsIcon}
                         alt="Configurações"
                         className="settings-icon"
                         onError={(e) => {

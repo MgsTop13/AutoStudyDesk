@@ -2,6 +2,10 @@ import { useState } from "react"
 import api from "../../axios";
 import headerP from "../../components/header/header.jsx";
 import { useNavigate } from "react-router";
+import Hide from "../../assets/imgs/visibleOn.svg"
+import Show from "../../assets/imgs/visibleOff.svg"
+
+
 import "./login.scss"
 import "../../../scss/global.scss"
 
@@ -62,13 +66,15 @@ export default function Login() {
                         type="button"
                         className="toggle-password"
                         onClick={() => setShowPassword(!showPassword)}
-                        aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                     >
-                        {showPassword ? "🙈" : "👁️"}
+                        {showPassword ? 
+                            <img src={Show} alt="Visualizar" /> : 
+                            <img src={Hide} alt="Ocultar" />
+                        }
                     </button>
                 </div>
 
-            <button onClick={EnviarDados} disabled={isLoading}>{isLoading ? "Calma" : "Pode Ir"}</button>
+            <button onClick={EnviarDados} disabled={isLoading}>{isLoading ? "Espere alguns segundos" : "Fazer Login"}</button>
             </div>
 
         </main>

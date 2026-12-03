@@ -11,14 +11,19 @@ import { GetActivy, UseActivy } from "../../task/useTask.js";
 import { lerAluno, lerCacheTarefas, limparCacheTarefas, limparAluno } from "../../task/cache.js";
 import api from "../../axios";
 
+import BookIcon from "../../assets/imgs/book.svg";
+import GraphIcon from "../../assets/imgs/graph.svg";
+import PencilIcon from "../../assets/imgs/pencil.svg";
+import LogOut from "../../assets/imgs/logout.svg";
+
 export default function Home() {
     const [aluno, setAluno] = useState(null);
     const [tasksActive, setTasksActive] = useState(0);
     const [tasksExpired, setTasksExpired] = useState(0);
 
-    const [carregando, setCarregando] = useState(true);
+    const [carregando, setCarregando] = useState(false);
     const [configAberto, setConfigAberto] = useState(false);
-    
+
     const [atualizar, setAtualizar] = useState(false);
 
     const sessionId = localStorage.getItem("session");
@@ -96,10 +101,12 @@ export default function Home() {
     // ==========================================
     // RENDER
     // ==========================================
-    if (carregando && !aluno) {
+    if (!carregando) {
         return (
             <main className="main-home">
-                <p>Carregando...</p>
+                <div className="loading">
+                    <h2>Estou carregando</h2>
+                </div>
             </main>
         );
     }
@@ -109,37 +116,40 @@ export default function Home() {
             <HeaderP onSettingsClick={() => setConfigAberto(true)} />
             <section className="basic-data">
 
-            <h1>Olá, {aluno.nome.split(" ")[0]  || "Aluno"} {aluno.nome.split(" ")[1] || " "}!</h1>
+                <h1>Olá, {aluno.nome.split(" ")[0] || "Aluno"} {aluno.nome.split(" ")[1] || " "}!</h1>
 
-            <button className="btn-update" onClick={() => setAtualizar(true)}>Atualizar</button>
+                <div className="btns">
+
+                <button className="btn-update" onClick={() => setAtualizar(true)}>Atualizar</button>
+                <button onClick={logout} className="btn-logout">
+                    Sair
+                <img src={LogOut} alt="Desconectar-se da conta" />
+                </button>
+                </div>
+
             </section>
             <div className="all">
 
                 <div className="info">
                     <Link to="/Tasks" className="link">
                         <h3>
-                            📚 Tarefas: {tasksActive + tasksExpired} ({tasksActive} ativas, {tasksExpired} expiradas)
+                            <img src={BookIcon} alt="Tarefas-Icone" />
+                            Tarefas: {tasksActive + tasksExpired} ({tasksActive} ativas, {tasksExpired} expiradas)
                         </h3>
                     </Link>
+
                     <Link to="/Home" className="link">
-                        <h3>📝 Provas: Em breve</h3>
-                    </Link>
-                    <Link to="/Home" className="link">
-                        <h3>✍️ Redação: Em breve</h3>
+                        <h3> <img src={PencilIcon} alt="Redação-Icone" /> Redação: Em breve</h3>
                     </Link>
                 </div>
 
                 <div className="boletim">
-                    <h2>📊 Boletim: Em breve</h2>
+                    <h2> <img src={GraphIcon} alt="Boletim-Icone" /> Boletim: Em breve</h2>
                 </div>
             </div>
 
             <p className="plataformas">Plataformas</p>
             <h2>Em breve</h2>
-
-            <button onClick={logout} className="btn-logout">
-                Sair
-            </button>
 
             {configAberto && (
                 <Settings onClose={() => setConfigAberto(false)} />

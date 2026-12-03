@@ -1,5 +1,7 @@
-BackEnd:
+Fazer:
     - Api do gemini (Nao sei oque eu quis dizer kk).
     - Usar redis em cache.
     - Se puder, usar o gemini para a auto resolução de captchas.
-    
+
+Concluido:        
+    - Nada pro beta.

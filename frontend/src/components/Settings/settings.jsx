@@ -3,9 +3,14 @@ import { useState, useEffect } from "react";
 import api from "../../axios";
 import { lerAluno, limparAluno } from "../../task/cache.js";
 
+import CloseIcon from "../../assets/imgs/close2.svg";
+
+
 const username = localStorage.getItem("username");
 const CACHE_KEY = "home_cache";
 const tokenLocal = localStorage.getItem("token");
+
+
 
 export default function Settings({ onClose }) {
     const [token, setToken] = useState("");
@@ -91,6 +96,7 @@ export default function Settings({ onClose }) {
     return (
         <div className="settings-overlay" onClick={onClose}>
             <div className="settings-modal" onClick={(e) => e.stopPropagation()}>
+                <img src={CloseIcon} alt="img-close" onClick={onClose}/>
                 <h1>Configurações</h1>
                 {carregando && !aluno ? (
                     <p className="carregando">Carregando dados...</p>
@@ -152,9 +158,6 @@ export default function Settings({ onClose }) {
                             >
                                 {salvando ? "Salvando..." : "Salvar"}
                             </button>
-                <button className="btn-fechar" onClick={onClose}>
-                    Fechar
-                </button>
                         </div>
                     </div>
 

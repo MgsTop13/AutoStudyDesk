@@ -1,12 +1,9 @@
 Tem que fazer:
     - Implementar Khan + Apostilas (ja tem api pronta).
     - API de Boletim.
-    - Icones.
     - Função automatica que deleta navegador apos usuario sair/inativo.
-    - SCSS do filtro na pagina de Tasks versão mobile.
-    - SCSS do botao de Logout na home (deixar no header ou melhor visibilidade).    
+    - Modal ou Skeleton para carregamento na page home. 
 
 Concluido:
-    - SCSS do modal de captcha (Usuario pode ter dificuldades).
-    - SCSS do botão de atualizar na page home.
-    - SCSS do botão de Fechar no modal de configurações.
+    - SCSS do botao de Logout na home (deixar no header ou melhor visibilidade) 03/12/2026.   
+    - Icones 03/12/2026.

@@ -19,6 +19,7 @@
         $gradientEnd: #2a5298;
         $success: #4bb543;
         $danger: #d9534f;
+        $dangerHover: #c9302c;
         $warning: #ffc107;
 
         background-color: $bg;
@@ -34,10 +35,29 @@
         gap: 1.5rem;
         box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.5);
 
+        position: relative;
+
         h1 {
             font-size: 1.3rem;
             text-align: start;
             margin: 0;
+        }
+
+        .img-close{
+        }
+        
+        img{
+            background: $danger;
+            position: absolute;
+            width: 5%;
+            right: 20px;
+            top: 4%;
+            
+            border-radius: 0.14rem;
+
+            &:hover {
+                background: $dangerHover;
+            }
         }
 
         .carregando {
@@ -241,21 +261,7 @@
         // ==========================================
         // BOTÃO FECHAR
         // ==========================================
-        .btn-fechar {
-            height: 2.5rem;
-            background-color: $bgCard;
-            color: $text1;
-            border: none;
-            border-radius: 0.5rem;
-            font-size: 0.9rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: filter 0.15s ease;
 
-            &:hover {
-                filter: brightness(1.2);
-            }
-        }
 
         @media (max-width: 480px) {
             padding: 1.5rem 1.25rem;
