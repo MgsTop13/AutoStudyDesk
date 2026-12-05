@@ -54,12 +54,10 @@ export async function LoadToken(username) {
       try {
         token = descriptografar(data.token_user);
       } catch (e) {
-        console.error("Erro ao descriptografar token:", e);
-        return { sucesso: false, erro: "Token corrompido", token: null };
+        return { sucesso: false, erro: "Token corrompido", token: null, details: e };
       }
     }
 
-    console.log("Token carregado:", token ? "sim" : "não");
     return { sucesso: true, token };
   } catch (error) {
     console.error("Exceção ao carregar token:", error);

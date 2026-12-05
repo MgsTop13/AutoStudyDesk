@@ -1,11 +1,13 @@
-import HeaderP from "../../components/header/header.jsx";
-
 import { useEffect, useState, useCallback, useRef } from "react";
+
+import HeaderP from "../../components/header/header.jsx";
+import Captcha from "../../components/captcha/captcha";
+
 import "../../../scss/global.scss";
 import "./task.scss";
-import Captcha from "../../components/captcha/captcha";
-import { GetActivy } from "../../task/useTask.js";
-import { lerCacheTarefas, removerTarefaDoCache } from "../../task/cache.js";
+
+import { lerCacheTarefas, removerTarefaDoCache } from "../../cache/cache.js";
+import { GetActivy } from "../../cache/useTask.js";
 
 export default function Tasks() {
     const [tasks, setTasks] = useState([]);

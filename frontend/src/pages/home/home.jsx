@@ -3,12 +3,13 @@ import { useEffect, useState, useCallback } from "react";
 
 import HeaderP from "../../components/header/header.jsx";
 import Settings from "../../components/Settings/settings.jsx";
+import LoadingSpinner from "../../components/loading/loading.jsx";
 
 import "../../../scss/global.scss"
 import "./home.scss";
 
-import { GetActivy, UseActivy } from "../../task/useTask.js";
-import { lerAluno, lerCacheTarefas, limparCacheTarefas, limparAluno } from "../../task/cache.js";
+import { GetActivy, UseActivy, Teste } from "../../cache/useTask.js";
+import { lerAluno, lerCacheTarefas, limparCacheTarefas, limparAluno } from "../../cache/cache.js";
 import api from "../../axios";
 
 import BookIcon from "../../assets/imgs/book.svg";
@@ -21,6 +22,9 @@ export default function Home() {
     const [tasksActive, setTasksActive] = useState(0);
     const [tasksExpired, setTasksExpired] = useState(0);
 
+    const [title, setTitle] = useState("Carregando...");
+    const [description, setDescription] = useState("Aguarde alguns segundos...");
+
     const [carregando, setCarregando] = useState(false);
     const [configAberto, setConfigAberto] = useState(false);
 
@@ -28,7 +32,6 @@ export default function Home() {
 
     const sessionId = localStorage.getItem("session");
     const navigate = useNavigate();
-
 
     useEffect(() => {
         async function carregarDados() {
@@ -51,7 +54,13 @@ export default function Home() {
             setCarregando(true);
 
             try {
-                const dados = await GetActivy({ sessionId });
+                const dados = await GetActivy({
+                    sessionId,
+                    onProgress: (t, d) => {
+                        setTitle(t);
+                        setDescription(d);
+                    },
+                });
                 if (dados) {
                     setAluno(dados.aluno);
                     setTasksActive(dados.tasksActive || 0);
@@ -71,6 +80,7 @@ export default function Home() {
             setCarregando(false);
         }
     }, [sessionId, atualizar]);
+
 
     // ==========================================
     // LOGOUT
@@ -97,7 +107,16 @@ export default function Home() {
             navigate("/"); // Mesmo se der erro, vai pro login
         }
     }
-
+    /*
+    useEffect(() => {
+        Teste({
+            onProgress:(t,d) => {
+                setTitle(t);
+                setDescription(d);   
+            },
+        })
+    }, [])
+    */
     // ==========================================
     // RENDER
     // ==========================================
@@ -105,7 +124,11 @@ export default function Home() {
         return (
             <main className="main-home">
                 <div className="loading">
-                    <h2>Estou carregando</h2>
+                    <section className="info">
+                        <h2>{title}</h2>
+                        <p>{description}</p>
+                    </section>
+                    <LoadingSpinner type="default"/>
                 </div>
             </main>
         );
@@ -119,12 +142,11 @@ export default function Home() {
                 <h1>Olá, {aluno.nome.split(" ")[0] || "Aluno"} {aluno.nome.split(" ")[1] || " "}!</h1>
 
                 <div className="btns">
-
-                <button className="btn-update" onClick={() => setAtualizar(true)}>Atualizar</button>
-                <button onClick={logout} className="btn-logout">
-                    Sair
-                <img src={LogOut} alt="Desconectar-se da conta" />
-                </button>
+                    <button className="btn-update" onClick={() => setAtualizar(true)}>Atualizar</button>
+                    <button onClick={logout} className="btn-logout">
+                        Sair
+                        <img src={LogOut} alt="Desconectar-se da conta" />
+                    </button>
                 </div>
 
             </section>

@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useState } from "react";
 import { lerCacheTarefas, salvarCacheTarefas, lerAluno, salvarAluno, limparCacheTarefas, limparAluno } from "./cache.js";
 import api from "../axios.js";
 
@@ -13,7 +13,7 @@ export function UseActivy({ sessionId }) {
     return null;
 }
 
-export async function GetActivy({ sessionId }) {
+export async function GetActivy({ sessionId, onProgress = () => {} }) {
     const existCache = lerCacheTarefas(sessionId);
     const alunoCache = lerAluno();
     if (existCache && alunoCache) {
@@ -22,6 +22,9 @@ export async function GetActivy({ sessionId }) {
 
     try {
         console.log("🌐 Home — backend");
+        
+        onProgress("Verificando status", "Buscando dados gerais do usuário");
+
 
         const isOnline = await api.get(`/sessao/${sessionId}`);
         if (isOnline.data.ativa === false) {
@@ -29,16 +32,23 @@ export async function GetActivy({ sessionId }) {
             localStorage.removeItem("session");
             limparCacheTarefas(sessionId);
             limparAluno();
-            return null;
-        }
+            return "Precisa fazer login novamente!";
+        };
 
         const aluno = isOnline.data.aluno;
         salvarAluno(aluno);
+        
         localStorage.setItem("username", aluno.nome);
 
         // 1. Carrega tarefas ATIVAS
+        onProgress("Buscando Tarefas", "Estamos buscando tarefas ativas...");
+
+        
         const tarefasResp = await api.get(`/tarefas/${sessionId}`);
         const tasksAtivas = (tarefasResp.data.tarefas || []).map(t => ({ ...t, task_expired: false }));
+        
+        onProgress("Buscando Tarefas", "Agora as tarefas expiradas...");
+
 
         // 2. Carrega tarefas EXPIRADAS
         let tasksExpiradas = [];
@@ -49,6 +59,9 @@ export async function GetActivy({ sessionId }) {
             console.warn("Erro ao carregar tarefas expiradas:", error.message);
         }
 
+        onProgress("Salvando...", "Guardando tudo em um só lugar!");
+
+
         // 3. Junta tudo e salva cache COMPLETO de uma vez
         const todasTasks = [...tasksAtivas, ...tasksExpiradas];
         salvarCacheTarefas(sessionId, {
@@ -57,6 +70,8 @@ export async function GetActivy({ sessionId }) {
             tasksExpired: tasksExpiradas.length,
             complete: true
         });
+
+        onProgress("Carregando...", "Indo para a página principal...")
 
         return {
             aluno,
@@ -69,4 +84,8 @@ export async function GetActivy({ sessionId }) {
         alert(error.message);
         return null;
     }
+}
+
+export async function Teste({onProgress = () => {} }) {
+    onProgress("Coco", "Legal");
 }

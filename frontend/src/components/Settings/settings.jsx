@@ -1,7 +1,7 @@
 import "./settings.scss";
 import { useState, useEffect } from "react";
 import api from "../../axios";
-import { lerAluno, limparAluno } from "../../task/cache.js";
+import { lerAluno, limparAluno } from "../../cache/cache.js";
 
 import CloseIcon from "../../assets/imgs/close2.svg";
 

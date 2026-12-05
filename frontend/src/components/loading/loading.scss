@@ -1,0 +1,59 @@
+.load-spin-default {
+    width: 50px;
+    height: 50px;
+    border: calc(50px / 5) solid #dddddd;
+    border-top-color: black;
+    border-radius: 50%;
+    box-sizing: border-box;
+    animation: spinning 0.75s ease infinite;
+    position: absolute;
+    right: 5%;
+    bottom: 15%;
+}
+
+.load-spin-login {
+    width: 25px;
+    height: 25px;
+    border: calc(50px / 5) solid #dddddd;
+    border-top-color: black;
+    border-radius: 50%;
+    box-sizing: border-box;
+    animation: spinning 0.75s ease infinite;
+    position: absolute;
+    right: 5%;
+    bottom: 26%;
+
+
+}
+
+@media (max-width: 768px) {
+    .load-spin-login {
+        bottom: 22%;
+        right: 5%;
+    }
+}
+
+@media (max-width: 480px) {
+    .load-spin-login {
+        bottom: 12%;
+        right: 5%;
+    }
+}
+
+@media (max-width: 320px) {
+    .load-spin-login {
+        bottom: 10%;
+        right: 3%;
+    }
+}
+
+
+@keyframes spinning {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(1turn);
+    }
+}

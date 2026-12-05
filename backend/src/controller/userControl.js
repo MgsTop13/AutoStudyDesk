@@ -39,7 +39,7 @@ endpoint.post("/logout", async (req, res) => {
   }
 });
 
-endpoint.get("/sessao/:sessionId", async(req,res) => {
+endpoint.get("/sessao/:sessionId", async (req, res) => {
   const { sessionId } = req.params;
   const navegador = sessaoManager.get(sessionId);
 
@@ -72,7 +72,7 @@ endpoint.get("/sessao/:sessionId/tokens", (req, res) => {
   });
 });
 
-endpoint.post("/SaveText", async(req,res) => {
+endpoint.post("/SaveText", async (req, res) => {
   try {
     const user = req.body;
     const bancoResponse = await SaveToken(user);
@@ -93,22 +93,22 @@ endpoint.post("/SaveText", async(req,res) => {
   }
 });
 
-endpoint.get("/LoadText/:username", async(req,res) => {
+endpoint.get("/LoadText/:username", async (req, res) => {
   try {
     const username = req.params.username;
     const result = await LoadToken(username);
 
     if (!result.sucesso) {
-      return res.status(500).json({ erro: result.erro });
+      return res.status(500).send({ erro: result.erro });
     }
 
-    res.json({
+    res.send({
       token: result.token,
       temToken: result.temToken
     });
 
   } catch (error) {
-    res.status(500).json({
+    res.status(500).send({
       erro: error.message
     })
   }
