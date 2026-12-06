@@ -23,8 +23,7 @@ export async function SaveToken(user) {
       return { sucesso: false, erro: error.message };
     }
 
-    console.log("Token salvo:", data);
-    return { sucesso: true, data, affectedRows: data?.length || 0 };
+    return { sucesso: true, affectedRows: data?.length || 0, token: newToken };
   } catch (error) {
     console.error("Exceção ao salvar token:", error);
     return { sucesso: false, erro: error.message };

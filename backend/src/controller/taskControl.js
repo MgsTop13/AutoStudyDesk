@@ -109,10 +109,10 @@ endpoint.post("/tarefas/EnviarAtividade/Gemini", async (req, res) => {
   try {
     const { sessionId, resposta, token } = req.body;
     const navegador = sessaoManager.get(sessionId);
-
     if (!navegador) return res.status(404).json({ erro: "Sessão não encontrada" });
-
-    const questoesLimpa = limparQuestoesParaIA(resposta.questoes);
+    
+   const questoesLimpa = limparQuestoesParaIA(resposta.questoes);
+   console.log(resposta, questoesLimpa, token)
     const ExistAnswer = await ListTask({
       id: questoesLimpa.tarefaId
     });

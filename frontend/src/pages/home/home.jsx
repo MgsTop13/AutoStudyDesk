@@ -25,7 +25,7 @@ export default function Home() {
     const [title, setTitle] = useState("Carregando...");
     const [description, setDescription] = useState("Aguarde alguns segundos...");
 
-    const [carregando, setCarregando] = useState(false);
+    const [carregando, setCarregando] = useState(true);
     const [configAberto, setConfigAberto] = useState(false);
 
     const [atualizar, setAtualizar] = useState(false);
@@ -39,9 +39,9 @@ export default function Home() {
             const alunoCache = lerAluno();
             const cacheTarefas = lerCacheTarefas(sessionId);
 
-            if (alunoCache && cacheTarefas || atualizar) {
+            if (alunoCache && cacheTarefas) {
                 console.log("Usando cache");
-                setAluno(alunoCache);
+                setAluno(alunoCache.aluno);
                 setTasksActive(cacheTarefas.tasks.tasksActive || 0);
                 setTasksExpired(cacheTarefas.tasks.tasksExpired || 0);
                 setCarregando(false);
@@ -120,7 +120,7 @@ export default function Home() {
     // ==========================================
     // RENDER
     // ==========================================
-    if (!carregando) {
+    if (carregando && !atualizar) {
         return (
             <main className="main-home">
                 <div className="loading">

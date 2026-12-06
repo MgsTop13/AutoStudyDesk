@@ -2,8 +2,8 @@ Tem que fazer:
     - Implementar Khan + Apostilas (ja tem api pronta).
     - API de Boletim.
     - Função automatica que deleta navegador apos usuario sair/inativo.
-    - Modal ou Skeleton para carregamento na page home. 
 
 Concluido:
+    - Modal ou Skeleton para carregamento na page home. 
     - SCSS do botao de Logout na home (deixar no header ou melhor visibilidade) 03/12/2026.   
     - Icones 03/12/2026.

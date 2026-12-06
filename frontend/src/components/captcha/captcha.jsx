@@ -66,7 +66,7 @@ export default function Captcha({ task, onClose, onSucesso, sessionId }) {
 
             const responseGemini = await api.post("/tarefas/EnviarAtividade/Gemini", {
                 sessionId,
-                resposta: responseCaptcha.data,
+                resposta: responseCaptcha.data.questoes,
                 token: tokenClean
             });
 

@@ -6,8 +6,11 @@ import Captcha from "../../components/captcha/captcha";
 import "../../../scss/global.scss";
 import "./task.scss";
 
-import { lerCacheTarefas, removerTarefaDoCache } from "../../cache/cache.js";
+import { lerAluno, lerCacheTarefas, removerTarefaDoCache } from "../../cache/cache.js";
 import { GetActivy } from "../../cache/useTask.js";
+import { useNavigate } from "react-router";
+
+
 
 export default function Tasks() {
     const [tasks, setTasks] = useState([]);
@@ -15,10 +18,18 @@ export default function Tasks() {
     const [modal, setModal] = useState(false);
     const [selectedTask, setSelectedTask] = useState(null);
     const [carregando, setCarregando] = useState(true);
+    
     const sessionId = localStorage.getItem("session");
-
-    // Ref para evitar recarregar quando o modal abre/fecha
+    const navigate = useNavigate();
     const isModalOpenRef = useRef(false);
+    
+    const existToken = localStorage.getItem("aluno_data");
+    console.log(existToken)
+    if(existToken.token){
+        alert("Você não configurou seu token!")
+        navigate("/Home");
+    }
+
 
     // ==========================================
     // CARREGA TAREFAS (usa GetActivy centralizado)

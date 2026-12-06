@@ -8,8 +8,6 @@ import CloseIcon from "../../assets/imgs/close2.svg";
 
 const username = localStorage.getItem("username");
 const CACHE_KEY = "home_cache";
-const tokenLocal = localStorage.getItem("token");
-
 
 
 export default function Settings({ onClose }) {
@@ -29,26 +27,13 @@ export default function Settings({ onClose }) {
 
                 // 1. Pega dados do aluno do cache local
                const alunoCache = lerAluno();
-                setAluno(alunoCache)
+                setAluno(alunoCache.aluno)
 
-                if(tokenLocal){
-                    setToken(tokenLocal);
+                if(alunoCache.token){
+                    setToken(alunoCache.token);
                     setTemToken(true);
                     return;
                 };
-
-                // 2. Verifica se já tem token salvo
-                if (username) {
-                    const resp = await api.get(`/LoadText/${username}`);
-
-                    console.log("LoadText response:", resp.data);
-
-                    setTemToken(resp.data.temToken);
-                    setToken(resp.data.token);
-
-                    localStorage.setItem("token", resp.data.token);
-                    
-                }
 
             } catch (error) {
                 console.error("Erro ao carregar settings:", error);
@@ -75,16 +60,19 @@ export default function Settings({ onClose }) {
             });
 
             if (response.data.sucesso) {
-                setTemToken(true);
-                setToken("");
                 localStorage.removeItem("token");
+                setTemToken(true);
+                setToken(response.data.token.trim());
                 setMensagem({
-                    tipo: "sucesso",
-                    texto: "✅ Token salvo com sucesso!"
+                    tipo: "Sucesso",
+                    texto: "Token salvo com sucesso!"
                 });
+
             } else {
-                setMensagem({ tipo: "erro", texto: "❌ Erro ao salvar" });
+                setMensagem({ tipo: "erro", texto: "Erro ao salvar" });
             }
+
+            localStorage.setItem("token", response.data.token);
         } catch (error) {
             console.error(error);
             setMensagem({ tipo: "erro", texto: "Erro ao salvar token" });

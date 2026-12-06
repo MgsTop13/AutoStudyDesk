@@ -83,7 +83,8 @@ endpoint.post("/SaveText", async (req, res) => {
 
     res.json({
       sucesso: true,
-      tokenIsSaved: bancoResponse.affectedRows
+      tokenIsSaved: bancoResponse.affectedRows,
+      newToken: bancoResponse.token
     });
 
   } catch (error) {

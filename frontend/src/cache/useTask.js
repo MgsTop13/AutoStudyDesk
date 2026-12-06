@@ -34,9 +34,16 @@ export async function GetActivy({ sessionId, onProgress = () => {} }) {
             limparAluno();
             return "Precisa fazer login novamente!";
         };
-
+        
         const aluno = isOnline.data.aluno;
-        salvarAluno(aluno);
+
+        const savedToken = await api.get(`/LoadText/${aluno.nome}`);
+        const newAluno = {
+            aluno: aluno,
+            token: savedToken.data.token
+        };
+        
+        salvarAluno(newAluno);
         
         localStorage.setItem("username", aluno.nome);
 
