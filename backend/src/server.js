@@ -14,4 +14,8 @@ server.use(cors(
 
 AddRota(server);
 
+server.get("/", (req,res) => {
+    res.send({status: "ok"})
+})
+
 server.listen(port, () => console.log(`Server running on port ${port}`))
