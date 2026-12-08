@@ -1,12 +1,16 @@
 import express from 'express';
 import cors from "cors";
 import { AddRota } from "./routes.js";
+import dotenv from "dotenv";
 
+dotenv.config();
 const server = express();
 const port = 5010;
 
 server.use(express.json());
-server.use(cors());
+server.use(cors(
+    process.env.frontEndUrl
+));
 
 AddRota(server);
 

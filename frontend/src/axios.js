@@ -1,7 +1,10 @@
 import axios from "axios"
+import dotenv from "dotenv";
+
+dotenv.config();
 
 const api = axios.create({
-    baseURL: "http://localhost:5010",
+    baseURL: process.env.backEndUrl,
 })
 
 export default api;
