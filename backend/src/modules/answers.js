@@ -6,7 +6,6 @@ export class AnswersManager {
 
   async preencherRespostas(respostas) {
     const resultados = [];
-    console.log("CHEGOU", respostas);
     const questoesAPI = this.getQuestoesAPI();
 
     for (const r of respostas) {
@@ -28,10 +27,8 @@ export class AnswersManager {
             await radio.first().check({ force: true });
             await this.page.waitForTimeout(200);
             resultados.push({ id: r.id, ok: true });
-            console.log(`✅ Q${questao.order} (single) → ${r.valor}`);
           } else {
             resultados.push({ id: r.id, ok: false, motivo: `radio_${idx}_nao_encontrado` });
-            console.log(`❌ Q${questao.order}: radio não encontrado`);
           }
         }
 
@@ -47,13 +44,10 @@ export class AnswersManager {
             if (await checkbox.count() > 0) {
               await checkbox.first().check({ force: true });
               await this.page.waitForTimeout(200);
-              console.log(`   ✓ ${letra} marcada`);
             } else {
-              console.log(`   ❌ Checkbox ${letra} (id=${idx}) não encontrado`);
             }
           }
           resultados.push({ id: r.id, ok: true });
-          console.log(`✅ Q${questao.order} (multi) → ${letras.join(',')}`);
         }
 
         // TRUE-FALSE (radio, value = true/false)
@@ -71,7 +65,6 @@ export class AnswersManager {
             }
           }
           resultados.push({ id: r.id, ok: true });
-          console.log(`✅ Q${questao.order} (true-false) → ${valores.join(',')}`);
         }
 
         // TEXT_AI (textarea)
@@ -81,7 +74,6 @@ export class AnswersManager {
           if (await textarea.count() > 0) {
             await textarea.fill(r.valor);
             resultados.push({ id: r.id, ok: true });
-            console.log(`✅ Q${questao.order} (text_ai) → ${r.valor.substring(0, 50)}...`);
           } else {
             resultados.push({ id: r.id, ok: false, motivo: "textarea_nao_encontrado" });
           }
@@ -91,8 +83,6 @@ export class AnswersManager {
         else if (r.tipo === 'fill-words') {
           const palavras = r.valor;
           const combos = await container.locator('[role="combobox"]').all();
-
-          console.log(`📝 Q${questao.order} fill-words: ${combos.length} lacunas, ${palavras.length} palavras`);
 
           for (let i = 0; i < Math.min(combos.length, palavras.length); i++) {
             const palavra = palavras[i];
@@ -108,7 +98,6 @@ export class AnswersManager {
               await opcao.click();
               await this.page.waitForTimeout(300);
             } else {
-              console.log(`   ⚠️ Opção "${palavra}" não achada por data-value, tentando texto`);
               const opcaoTexto = this.page.locator(`li[role="option"]:has-text("${palavra}")`).first();
               if (await opcaoTexto.count() > 0) {
                 await opcaoTexto.click();
@@ -117,12 +106,10 @@ export class AnswersManager {
             }
           }
           resultados.push({ id: r.id, ok: true });
-          console.log(`✅ Q${questao.order} (fill-words) → ${palavras.join(', ')}`);
         }
 
         // ORDER-SENTENCES (TODO)
         else if (r.tipo === 'order-sentences') {
-          console.log(`⚠️ Q${questao.order}: order-sentences ainda não implementado`);
           resultados.push({ id: r.id, ok: false, motivo: "nao_implementado" });
         }
 
@@ -133,7 +120,6 @@ export class AnswersManager {
         }
 
       } catch (e) {
-        console.log(`❌ Erro na Q${questao.order}:`, e.message);
         resultados.push({ id: r.id, ok: false, motivo: e.message });
       }
     }

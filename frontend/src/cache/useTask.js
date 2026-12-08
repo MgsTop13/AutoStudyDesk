@@ -7,7 +7,6 @@ export function UseActivy({ sessionId }) {
     const cache = lerCacheTarefas(sessionId);
     const aluno = lerAluno();
     if (cache && aluno) {
-        console.log("💾 Home — cache local");
         return { aluno, ...cache };
     }
     return null;
@@ -21,8 +20,6 @@ export async function GetActivy({ sessionId, onProgress = () => {} }) {
     }
 
     try {
-        console.log("🌐 Home — backend");
-        
         onProgress("Verificando status", "Buscando dados gerais do usuário");
 
 

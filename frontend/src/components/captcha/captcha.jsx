@@ -1,7 +1,13 @@
 import "./captcha.scss";
 import "../../../scss/global.scss";
+
 import { useState, useEffect, useCallback } from "react";
+
 import api from "../../axios";
+import { lerAluno, limparAluno } from "../../cache/cache.js";
+import LoadingSpinner from "../../components/loading/loading.jsx";
+
+
 
 export default function Captcha({ task, onClose, onSucesso, sessionId }) {
     const [captchaT, setCaptchaT] = useState("");
@@ -11,11 +17,13 @@ export default function Captcha({ task, onClose, onSucesso, sessionId }) {
     const [sucesso, setSucesso] = useState(false);
     const [resultados, setResultados] = useState(null);
     const [recarregandoCaptcha, setRecarregandoCaptcha] = useState(false);
+    const [desc, setDesc] = useState("")
 
     const carregarCaptcha = useCallback(async () => {
         try {
             setRecarregandoCaptcha(true);
             setErro("");
+            setDesc("Abrindo captcha...")
 
             const response = await api.post("/tarefas/abrir", {
                 sessionId,
@@ -36,41 +44,42 @@ export default function Captcha({ task, onClose, onSucesso, sessionId }) {
         }
     }, [sessionId, task?.id]);
 
+    
+
     useEffect(() => {
         if (task?.id && sessionId) {
             setCarregando(true);
             carregarCaptcha();
         }
     }, [task?.id, sessionId, carregarCaptcha]);
-
+    
     async function enviarCaptcha() {
         if (!captchaT.trim()) return;
-
+        
         try {
+            setDesc("Estamos enviando a sua resposta do captcha!");
+            const userInfo = lerAluno();
+            const newToken = userInfo.token;
             setCarregando(true);
             setErro("");
-            const tokenClean = localStorage.getItem("token");
 
             const responseCaptcha = await api.post("/tarefas/captcha", {
                 sessionId,
                 resposta: captchaT.trim()
             });
-
-            console.log("📦 Resultado captcha:", responseCaptcha.data);
+            setDesc("Estamov validando!");
 
             if (!responseCaptcha.data.sucesso) {
                 setErro(responseCaptcha.data.details || "Captcha incorreto");
                 // Não retorna aqui - deixa o usuário ver o erro e poder recarregar
                 return;
             }
-
+            setDesc("Verificando as respostas com o Gemini...");
             const responseGemini = await api.post("/tarefas/EnviarAtividade/Gemini", {
                 sessionId,
                 resposta: responseCaptcha.data.questoes,
-                token: tokenClean
+                token: newToken
             });
-
-            console.log("📦 Resultado Gemini:", responseGemini.data);
 
             if (!responseGemini.data.sucesso) {
                 setErro("Erro ao processar com IA");
@@ -106,7 +115,12 @@ export default function Captcha({ task, onClose, onSucesso, sessionId }) {
             <h2 onClick={onClose}>Fechar</h2>
 
             <div className="info">
-                {carregando && <p>Processando...</p>}
+                {carregando && 
+                    <div>
+                        <p>{desc}</p>
+                        <LoadingSpinner />    
+                    </div>
+                }
 
                 {!carregando && image && !sucesso && (
                     <>
@@ -137,7 +151,7 @@ export default function Captcha({ task, onClose, onSucesso, sessionId }) {
 
                 {sucesso && (
                     <div>
-                        <h3>✅ Tarefa preenchida!</h3>
+                        <h3>Tarefa preenchida!</h3>
                         <p>Acertos: {resultados?.filter(r => r.ok).length}/{resultados?.length}</p>
                         <p>Vá no site e confirme o envio.</p>
                     </div>

@@ -35,7 +35,6 @@ export class CaptchaManager {
 
     const botao = this.page.locator('text="Não sou um robô"').first();
     if (await botao.isVisible({ timeout: 5000 }).catch(() => false)) {
-      console.log('🖱️ Clicando em "Não sou um robô"...');
       await botao.click();
     }
 

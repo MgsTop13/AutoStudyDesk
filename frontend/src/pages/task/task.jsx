@@ -22,12 +22,19 @@ export default function Tasks() {
     const sessionId = localStorage.getItem("session");
     const navigate = useNavigate();
     const isModalOpenRef = useRef(false);
-    
-    const existToken = localStorage.getItem("aluno_data");
-    console.log(existToken)
-    if(existToken.token){
-        alert("Você não configurou seu token!")
-        navigate("/Home");
+
+    const alunoData = localStorage.getItem("aluno_data");
+    if (alunoData) {
+        try {
+            const parsed = JSON.parse(alunoData);
+            if (!parsed.token) {
+                alert("Você não configurou seu token!")
+                navigate("/Home");
+            }
+        } catch {
+            alert("Você não configurou seu token!")
+            navigate("/Home");
+        }
     }
 
 
@@ -37,7 +44,6 @@ export default function Tasks() {
     const loadTask = useCallback(async (force = false) => {
         // Não recarrega se o modal está aberto (evita piscar/recarregar ao abrir/fechar atividade)
         if (isModalOpenRef.current && !force) {
-            console.log("⏸️ Tasks — modal aberto, pulando recarga");
             return;
         }
 
@@ -48,7 +54,6 @@ export default function Tasks() {
             if (!force) {
                 const cache = lerCacheTarefas(sessionId);
                 if (cache && cache.tasks) {
-                    console.log("💾 Tasks — cache local", cache.complete ? "(completo)" : "(parcial)");
                     setTasks(cache.tasks.tasks);
                     setCarregando(false);
                     return;
@@ -56,7 +61,6 @@ export default function Tasks() {
             }
 
             // 2. Busca do backend via GetActivy centralizado (já faz API + marca task_expired + salva cache)
-            console.log("🌐 Tasks — backend via GetActivy");
             const dados = await GetActivy({ sessionId });
 
             if (dados && dados.tasks) {
@@ -78,8 +82,6 @@ export default function Tasks() {
     // HANDLER: Tarefa concluída (remove do estado E do cache)
     // ==========================================
     const handleTaskConcluida = useCallback((taskId) => {
-        console.log("✅ Tarefa concluída, removendo:", taskId);
-
         // Remove do estado React
         setTasks(prev => prev.filter(task => task.id !== taskId));
 

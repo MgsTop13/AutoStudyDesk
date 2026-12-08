@@ -10,4 +10,4 @@ server.use(cors());
 
 AddRota(server);
 
-server.listen(port, () => console.log("Nice"))
+server.listen(port, () => console.log(`Server running on port ${port}`))

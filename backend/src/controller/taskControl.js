@@ -110,17 +110,13 @@ endpoint.post("/tarefas/EnviarAtividade/Gemini", async (req, res) => {
     const { sessionId, resposta, token } = req.body;
     const navegador = sessaoManager.get(sessionId);
     if (!navegador) return res.status(404).json({ erro: "Sessão não encontrada" });
-    
-   const questoesLimpa = limparQuestoesParaIA(resposta.questoes);
-   console.log(resposta, questoesLimpa, token)
-    const ExistAnswer = await ListTask({
+  
+    const questoesLimpa = limparQuestoesParaIA(resposta);
+    const temRespostaSalva = await ListTask({
       id: questoesLimpa.tarefaId
     });
 
-    // Verifica se encontrou resposta no banco (novo formato retorna { sucesso: true, data: [...] })
-    const temRespostaSalva = ExistAnswer.sucesso && ExistAnswer.data;
-
-    if (!temRespostaSalva) {
+    if (temRespostaSalva.data == "Não existe") {
       const ai = new GoogleGenAI({ apiKey: token });
 
       const interaction = await ai.interactions.create({
@@ -149,7 +145,7 @@ endpoint.post("/tarefas/EnviarAtividade/Gemini", async (req, res) => {
         bancoSalvou: saveOnBank.sucesso ? saveOnBank.data?.length || 0 : 0
       });
     } else {
-      const resultadosInWebsite = await navegador.preencherRespostas(ExistAnswer.data[0].questions);
+      const resultadosInWebsite = await navegador.preencherRespostas(temRespostaSalva.data[0].questions);
       return res.json({
         sucesso: true,
         existeAntes: true,

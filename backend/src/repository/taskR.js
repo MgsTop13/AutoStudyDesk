@@ -16,7 +16,6 @@ export async function InsertTask(task) {
       return { sucesso: false, erro: error.message };
     }
 
-    console.log("Task inserida:", data);
     return { sucesso: true, data };
   } catch (error) {
     console.error("Exceção ao inserir task:", error);
@@ -33,13 +32,16 @@ export async function ListTask(task) {
 
     if (error) {
       console.error("Erro ao buscar task:", error);
-      return { sucesso: false, erro: error.message, data: [] };
+      return { sucesso: false, erro: error.message };
     }
 
-    console.log("Tasks encontradas:", data);
-    return { sucesso: true, data: data || [] };
+    if(data.length == []){
+      return { sucesso: true, data: "Não existe" }
+    }
+
+    return { sucesso: true, data: data};
   } catch (error) {
     console.error("Exceção ao buscar task:", error);
-    return { sucesso: false, erro: error.message, data: [] };
+    return { sucesso: false, erro: error.message };
   }
 }

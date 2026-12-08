@@ -40,7 +40,6 @@ export default function Home() {
             const cacheTarefas = lerCacheTarefas(sessionId);
 
             if (alunoCache && cacheTarefas) {
-                console.log("Usando cache");
                 setAluno(alunoCache.aluno);
                 setTasksActive(cacheTarefas.tasks.tasksActive || 0);
                 setTasksExpired(cacheTarefas.tasks.tasksExpired || 0);
@@ -50,7 +49,6 @@ export default function Home() {
             }
 
             // 2. Se não tem cache, busca do backend
-            console.log("Buscando...");
             setCarregando(true);
 
             try {
