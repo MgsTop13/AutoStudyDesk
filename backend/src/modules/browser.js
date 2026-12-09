@@ -11,7 +11,7 @@ export class BrowserManager {
 
   async iniciar() {
     this.browser = await chromium.launch({
-      headless: false,
+      headless: true,
       args: ["--disable-blink-features=AutomationControlled"]
     });
     this.page = await this.browser.newPage();
