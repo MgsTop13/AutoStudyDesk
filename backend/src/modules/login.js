@@ -44,10 +44,18 @@ export class LoginManager {
   }
 
   async login(ra, digito, senha) {
-    await this.page.goto("https://saladofuturo.educacao.sp.gov.br/login-alunos", {
+    const response = await this.page.goto("https://saladofuturo.educacao.sp.gov.br/login-alunos", {
       waitUntil: "domcontentloaded",
       timeout: 60000
     });
+     console.log("Status HTTP:", response?.status());
+
+  console.log(
+    "URL:",
+    new URL(this.page.url()).pathname
+  );
+
+  console.log("Título:", await this.page.title());
 
     await this.page.locator('input[type="text"]').first().waitFor({
       state: 'visible',
@@ -62,6 +70,16 @@ export class LoginManager {
     await this.page.waitForFunction(() => !window.location.href.includes("/login"), {
       timeout: 30000
     }).catch(() => { });
+
+     console.log(
+    "Conteúdo:",
+    (await this.page.locator("body").innerText()).slice(0, 1000)
+  );
+
+  console.log(
+    "Quantidade de inputs:",
+    await this.page.locator("input").count()
+  );
 
     await this.page.waitForTimeout(10000);
     return { sucesso: true };
