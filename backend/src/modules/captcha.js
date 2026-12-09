@@ -28,13 +28,13 @@ export class CaptchaManager {
 
     await this.page.goto(
       `https://saladofuturo.educacao.sp.gov.br/atividade/${tarefaId}?enable_captcha=true`,
-      { waitUntil: "domcontentloaded", timeout: 30000 }
+      { waitUntil: "domcontentloaded", timeout: 45000 }
     );
 
     await this.page.waitForTimeout(3000);
 
     const botao = this.page.locator('text="Não sou um robô"').first();
-    if (await botao.isVisible({ timeout: 5000 }).catch(() => false)) {
+    if (await botao.isVisible({ timeout: 10000 }).catch(() => false)) {
       await botao.click();
     }
 
@@ -42,7 +42,7 @@ export class CaptchaManager {
     await this.page.waitForFunction(() => {
       const img = document.querySelector('img.MuiCardMedia-img');
       return img && img.src.startsWith('blob:') && img.complete && img.naturalWidth > 0;
-    }, { timeout: 20000 });
+    }, { timeout: 40000 });
 
     // Lê o blob como base64
     const imagemBase64 = await this.page.evaluate(async () => {
@@ -76,19 +76,19 @@ export class CaptchaManager {
     if (!this.captchaAtual) return { sucesso: false, motivo: "sem_captcha" };
 
     const inputCaptcha = this.page.locator('input[type="text"]').last();
-    if (await inputCaptcha.isVisible({ timeout: 2000 }).catch(() => false)) {
+    if (await inputCaptcha.isVisible({ timeout: 8000 }).catch(() => false)) {
       await inputCaptcha.fill(resposta);
       await this.page.waitForTimeout(500);
     }
 
     const confirmarBtn = this.page.locator('button:has-text("Confirmar")').first();
-    if (await confirmarBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
+    if (await confirmarBtn.isVisible({ timeout: 8000 }).catch(() => false)) {
       await confirmarBtn.click();
       await this.page.waitForTimeout(2000);
     }
 
     const avancarBtn = this.page.locator('button:has-text("Avançar")').first();
-    if (await avancarBtn.isEnabled({ timeout: 3000 }).catch(() => false)) {
+    if (await avancarBtn.isEnabled({ timeout: 12000 }).catch(() => false)) {
       await avancarBtn.click();
       await this.page.waitForTimeout(2000);
     }

@@ -2,7 +2,7 @@ import axios from "axios"
 import dotenv from "dotenv";
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_BACKEND_URL,
+    baseURL: "http://localhost:5010/",
 })
 
 export default api;

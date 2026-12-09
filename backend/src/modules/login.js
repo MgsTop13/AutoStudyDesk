@@ -49,8 +49,10 @@ export class LoginManager {
       timeout: 60000
     });
 
-    await this.page.waitForSelector('input[type="text"]', { timeout: 15000 });
-    await this.page.waitForTimeout(2000);
+    await this.page.locator('input[type="text"]').first().waitFor({
+      state: 'visible',
+      timeout: 45000
+    });
 
     await this.page.locator('input[type="text"]').first().fill(ra);
     await this.page.locator('input[type="text"]').nth(1).fill(digito);

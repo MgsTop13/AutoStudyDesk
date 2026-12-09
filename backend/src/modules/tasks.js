@@ -28,7 +28,7 @@ export class TasksManager {
 
     await this.page.goto("https://saladofuturo.educacao.sp.gov.br/tarefas?status=A%20Fazer", {
       waitUntil: "domcontentloaded",
-      timeout: 50000
+      timeout: 100000
     });
 
     await Promise.race([
@@ -46,7 +46,7 @@ export class TasksManager {
 
     await this.page.goto("https://saladofuturo.educacao.sp.gov.br/tarefas?status=Expiradas", {
       waitUntil: "domcontentloaded",
-      timeout: 50000
+      timeout: 100000
     });
 
     await Promise.race([
